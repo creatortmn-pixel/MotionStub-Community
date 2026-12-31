@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+*.swp
+*.tmp
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+coverage/
+dist/
+build/

@@ -1,0 +1,12 @@
+{
+  "name": "motion-stub-community",
+  "version": "0.1.0",
+  "description": "An early open-source static 3D scene-blocking and previsualization editor.",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "start": "python3 -m http.server --bind 127.0.0.1 8000",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

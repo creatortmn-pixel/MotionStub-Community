@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171a21">
+  <meta name="description" content="Motion Stub Community — an open-source, browser-based 3D scene blocking editor.">
+  <title>Motion Stub Community</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Motion Stub</strong><span>COMMUNITY EDITION</span></div></div>
+    <div class="project"><span class="status-dot"></span><strong id="projectName">Untitled scene</strong></div>
+    <div class="top-buttons">
+      <button id="newScene" class="quiet" title="Start a new scene">New</button>
+      <button id="demoScene" class="quiet">Demo scene</button>
+      <button id="openScene" class="quiet">Open</button>
+      <button id="saveScene" class="primary">Save scene <span aria-hidden="true">↓</span></button>
+      <input id="sceneFile" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar library" aria-label="Scene library">
+      <section class="asset-panel">
+        <div class="panel-heading"><h2>Build scene</h2><span class="muted">+</span></div>
+        <div class="asset-grid" id="assetGrid">
+          <button class="asset" data-kind="block"><span class="asset-icon cube-icon">◇</span><span>Block</span></button>
+          <button class="asset" data-kind="wall"><span class="asset-icon wall-icon">▥</span><span>Wall</span></button>
+          <button class="asset" data-kind="road"><span class="asset-icon road-icon">╳</span><span>Road</span></button>
+          <button class="asset" data-kind="kerb"><span class="asset-icon kerb-icon">▰</span><span>Kerb</span></button>
+          <button class="asset" data-kind="actor"><span class="asset-icon actor-icon">⚇</span><span>Actor</span></button>
+          <button class="asset" data-kind="vehicle"><span class="asset-icon vehicle-icon">▱</span><span>Vehicle</span></button>
+          <button class="asset" data-kind="tree"><span class="asset-icon tree-icon">♠</span><span>Tree</span></button>
+          <button class="asset" data-kind="cylinder"><span class="asset-icon cylinder-icon">◉</span><span>Cylinder</span></button>
+        </div>
+      </section>
+      <section class="outliner-panel">
+        <div class="panel-heading"><h2>Scene objects</h2><span id="objectCount" class="muted">0</span></div>
+        <div id="outliner" class="outliner" role="list"></div>
+        <div id="emptyScene" class="empty-message">Add an object to start building.</div>
+      </section>
+      <div class="sidebar-footer muted"><span class="status-dot"></span> All editing is local</div>
+    </aside>
+    <section class="center-panel">
+      <div class="viewport-toolbar">
+        <div class="tool-group" aria-label="Transform tool">
+          <button class="tool active" data-mode="translate" title="Move (G)">↔ <span>Move</span></button>
+          <button class="tool" data-mode="rotate" title="Rotate (R)">⟲ <span>Rotate</span></button>
+          <button class="tool" data-mode="scale" title="Scale (S)">⤢ <span>Scale</span></button>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <div class="tool-group view-options">
+          <button id="toggleGrid" class="tool active" title="Toggle grid">▦ Grid</button>
+          <button id="frameSelection" class="tool" title="Frame selection (F)">⌖ Frame</button>
+          <button id="homeView" class="tool" title="Reset editor view">⌂ View</button>
+        </div>
+      </div>
+      <div class="viewport" id="viewport">
+        <div class="viewport-overlay"><span>3D VIEWPORT</span><span id="viewStatus">Perspective · Orbit</span></div>
+        <div class="axis-gizmo" aria-hidden="true"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span></div>
+        <div id="viewportHint" class="viewport-hint">Drag to orbit · Scroll to zoom · Click to select</div>
+        <div id="webglError" class="webgl-error" hidden>WebGL is unavailable in this browser. Try opening this editor in a browser with hardware acceleration.</div>
+      </div>
+      <footer class="viewport-status">
+        <span id="sceneSummary">0 scene objects</span><span class="status-divider"></span>
+        <span id="selectionStatus">No selection</span>
+        <button id="snapshot" class="quiet">Save PNG snapshot ↓</button>
+      </footer>
+    </section>
+    <aside class="sidebar inspector" aria-label="Object inspector">
+      <section class="inspector-main">
+        <div class="panel-heading"><h2>Inspector</h2><span class="muted">Properties</span></div>
+        <div id="noSelection" class="inspector-empty"><span class="empty-crosshair">⌖</span><strong>No object selected</strong><p>Select an object in the viewport or scene list.</p></div>
+        <div id="selectedDetails" hidden>
+          <div class="selection-detail"><div id="selectedIcon" class="object-symbol">◇</div><div><input id="objectName" type="text" aria-label="Object name" maxlength="80" value=""><span id="objectType" class="muted">Block</span></div></div>
+          <div class="inspector-section">
+            <h3>Transform</h3>
+            <div class="transform-guide"><span></span><b class="x-label">X</b><b class="y-label">Y</b><b class="z-label">Z</b></div>
+            <div class="transform-grid" id="transformInputs">
+              <label>Position</label><input id="px" aria-label="Position X" type="number" step=".1"><input id="py" aria-label="Position Y" type="number" step=".1"><input id="pz" aria-label="Position Z" type="number" step=".1">
+              <label>Rotation</label><input id="rx" aria-label="Rotation X in degrees" type="number" step="5"><input id="ry" aria-label="Rotation Y in degrees" type="number" step="5"><input id="rz" aria-label="Rotation Z in degrees" type="number" step="5">
+              <label>Scale</label><input id="sx" aria-label="Scale X" type="number" min=".05" step=".1"><input id="sy" aria-label="Scale Y" type="number" min=".05" step=".1"><input id="sz" aria-label="Scale Z" type="number" min=".05" step=".1">
+            </div>
+          </div>
+          <div class="inspector-section">
+            <h3>Appearance</h3>
+            <label class="property-row">Object color <input id="objectColor" type="color" value="#95a9c5" aria-label="Object color"></label>
+          </div>
+          <div class="inspector-section actions">
+            <button id="duplicateObject" class="quiet">Duplicate</button>
+            <button id="deleteObject" class="danger">Delete</button>
+          </div>
+        </div>
+      </section>
+      <div class="inspector-footer"><span class="muted">Community edition · v0.1</span></div>
+    </aside>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/editor.js"></script>
+</body>
+</html>
